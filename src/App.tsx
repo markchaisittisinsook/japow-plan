@@ -1,22 +1,19 @@
 import { useState, useEffect } from "react";
-import { TravelPlan, TravelDay, WeatherInfo, OutfitSuggestion } from "./types";
+import { TravelPlan } from "./types";
 import { parseTravelPlan } from "./lib/parser";
-import { getEnrichedDayData } from "./services/geminiService";
 import { planMarkdown } from "./data/mockPlan";
+import { dayExtraData } from "./data/tripDetails";
 import CalendarItem from "./components/CalendarItem";
 import DayDetails from "./components/DayDetails";
 import HomeView from "./components/HomeView";
-import { motion, AnimatePresence } from "motion/react";
-import { Calendar, Globe2, Menu, X, Home } from "lucide-react";
-import { format, parseISO } from "date-fns";
-import { Container, Grid, Group, Stack, Text, Title, Badge, Box, AppShell, Burger, ScrollArea, UnstyledButton } from "@mantine/core";
+import { AnimatePresence } from "motion/react";
+import { Globe2, Home } from "lucide-react";
+import { Container, Group, Stack, Text, Title, Badge, Box, AppShell, Burger, ScrollArea, UnstyledButton } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 
 export default function App() {
   const [plan, setPlan] = useState<TravelPlan | null>(null);
   const [activeDayIdx, setActiveDayIdx] = useState(-1);
-  const [enrichedData, setEnrichedData] = useState<Record<string, { weather: WeatherInfo; outfit: OutfitSuggestion }>>({});
-  const [loading, setLoading] = useState(false);
   const [opened, { toggle, close }] = useDisclosure();
 
   useEffect(() => {
@@ -25,21 +22,7 @@ export default function App() {
   }, []);
 
   const activeDay = activeDayIdx >= 0 ? plan?.days[activeDayIdx] : null;
-
-  useEffect(() => {
-    if (activeDay && !enrichedData[activeDay.date]) {
-      const fetchData = async () => {
-        setLoading(true);
-        try {
-          const data = await getEnrichedDayData(activeDay);
-          setEnrichedData(prev => ({ ...prev, [activeDay.date]: data }));
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchData();
-    }
-  }, [activeDay, enrichedData]);
+  const activeExtra = activeDay ? dayExtraData[activeDay.date] : null;
 
   if (!plan) return (
     <Box h="100vh" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -123,7 +106,7 @@ export default function App() {
                   <Box w={24} h={24} style={{ border: '2px solid black', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '10px' }}>W</Box>
                   <Text size="10px" fw={900} style={{ letterSpacing: '0.2em' }}>ผู้ที่รักการเดินทาง</Text>
                </Group>
-               <Badge variant="dot" color="green" size="xs">V1.2.0 (Backend)</Badge>
+               <Badge variant="dot" color="green" size="xs">V2.0.0 (Static)</Badge>
              </Group>
           </Box>
         </Stack>
@@ -166,10 +149,8 @@ export default function App() {
                   <DayDetails
                     key={activeDay.date}
                     day={activeDay}
-                    weather={enrichedData[activeDay.date]?.weather || null}
-                    outfit={enrichedData[activeDay.date]?.outfit || null}
-                    loading={loading}
-                    planMarkdown={planMarkdown}
+                    weather={activeExtra?.weather || null}
+                    outfit={activeExtra?.outfit || null}
                   />
                 ) : null}
               </AnimatePresence>

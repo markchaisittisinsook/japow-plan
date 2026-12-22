@@ -15,8 +15,10 @@ export interface TravelPlan {
 
 export interface WeatherInfo {
   temp: number;
+  low: number;
   condition: string;
-  icon: string;
+  icon: "Sun" | "Cloud" | "CloudRain" | "Snow";
+  note?: string;
 }
 
 export interface OutfitSuggestion {
@@ -24,4 +26,9 @@ export interface OutfitSuggestion {
   bottom: string;
   accessories: string[];
   reason: string;
+}
+
+export interface DayExtraData {
+  weather: WeatherInfo;
+  outfit: OutfitSuggestion;
 }
