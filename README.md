@@ -1,20 +1,24 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# japow-plan
 
-# Run and deploy your AI Studio app
+Static travel plan viewer for the **2027 Snowboard — Shiga Kogen, Tohoku & Tokyo** trip (18 Jan – 1 Feb 2027).
 
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/40792d72-cacd-4018-a9ef-ab3807a42a38
+All itinerary, weather, and daily outfit details are stored statically in the repository — no API keys or backend services are required.
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
-
+**Prerequisites:** Node.js
 
 1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+   ```bash
+   npm install
+   ```
+2. Start the dev server:
+   ```bash
+   npm run dev
+   ```
+
+## Build & Deploy
+
+- Type-check: `npm run lint`
+- Build: `npm run build`
+- Deploy to GitHub Pages: `npm run deploy`

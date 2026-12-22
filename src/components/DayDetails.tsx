@@ -1,31 +1,26 @@
-import React from "react";
 import { motion } from "motion/react";
 import { TravelDay, WeatherInfo, OutfitSuggestion } from "../types";
-import { Sun, Cloud, CloudRain, ShieldCheck, Shirt, Wind, Terminal, MapPin, Sparkles } from "lucide-react";
+import { Sun, Cloud, CloudRain, Snowflake, Shirt, MapPin } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import { Box, Grid, Stack, Group, Text, Title, Badge, Paper, Skeleton } from "@mantine/core";
+import { Box, Stack, Group, Text, Title, Badge, Paper } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 
 interface DayDetailsProps {
   day: TravelDay;
   weather: WeatherInfo | null;
   outfit: OutfitSuggestion | null;
-  loading: boolean;
-  planMarkdown: string;
 }
 
-const WeatherIconMap: Record<string, any> = {
+const WeatherIconMap: Record<string, typeof Sun> = {
   Sun,
   Cloud,
   CloudRain,
-  Rain: CloudRain,
-  Sunny: Sun,
-  Cloudy: Cloud,
+  Snow: Snowflake,
 };
 
-import { useMediaQuery } from "@mantine/hooks";
-
-export default function DayDetails({ day, weather, outfit, loading, planMarkdown }: DayDetailsProps) {
+export default function DayDetails({ day, weather, outfit }: DayDetailsProps) {
   const isLarge = useMediaQuery("(min-width: 1024px)");
+  const WeatherIcon = WeatherIconMap[weather?.icon || "Sun"] || Sun;
 
   return (
     <Box
@@ -36,7 +31,7 @@ export default function DayDetails({ day, weather, outfit, loading, planMarkdown
       }}
     >
       {/* Weather Widget */}
-      <Box style={{ gridColumn: isLarge ? 'span 4' : 'span 12' }}>
+      <Box style={{ gridColumn: isLarge ? 'span 5' : 'span 12' }}>
         <Box
           component={motion.div}
           key={`weather-${day.date}`}
@@ -48,6 +43,7 @@ export default function DayDetails({ day, weather, outfit, loading, planMarkdown
             padding: '24px',
             color: 'white',
             minHeight: '220px',
+            height: '100%',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -59,52 +55,43 @@ export default function DayDetails({ day, weather, outfit, loading, planMarkdown
               <Text size="xs" fw={700} c="blue.1" style={{ textTransform: 'uppercase', letterSpacing: '0.1em' }}>{day.date}</Text>
               <Title order={3} fw={700}>สภาพอากาศ</Title>
             </Stack>
-            <Box bg="white/20" p={8} style={{ borderRadius: '12px' }}>
-              {loading ? <Sparkles className="animate-pulse" /> : (()=>{
-                const Icon = WeatherIconMap[weather?.icon || "Sun"] || Sun;
-                return <Icon size={24} />;
-              })()}
+            <Box bg="rgba(255,255,255,0.2)" p={8} style={{ borderRadius: '12px' }}>
+              <WeatherIcon size={24} />
             </Box>
           </Group>
-          
-          {loading ? (
-            <Stack gap="xs">
-              <Skeleton height={40} radius="md" bg="white/10" />
-              <Skeleton height={16} radius="md" bg="white/10" />
-            </Stack>
-          ) : (
-            <Stack gap="md">
-               <Group align="baseline" gap="xs">
-                  <Text size="60px" fw={900} style={{ letterSpacing: '-0.04em', lineHeight: 1 }}>{weather?.temp || 0}°</Text>
-                  <Text fw={500} size="xl" c="blue.1">{weather?.condition || "ไม่ทราบข้อมูล"}</Text>
-               </Group>
-               <Box
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
-                    gap: 'var(--mantine-spacing-md)',
-                  }}
-               >
-                  <Box bg="white/10" p="xs" style={{ borderRadius: '12px', textAlign: 'center' }}>
-                    <Text size="10px" fw={900} c="blue.1" style={{ textTransform: 'uppercase' }}>เช้า</Text>
-                    <Text size="sm" fw={700}>14°</Text>
-                  </Box>
-                  <Box bg="white/20" p="xs" style={{ borderRadius: '12px', textAlign: 'center', border: '1px solid rgba(255,255,255,0.3)' }}>
-                    <Text size="10px" fw={900} c="blue.1" style={{ textTransform: 'uppercase' }}>สูงสุด</Text>
-                    <Text size="sm" fw={700}>{weather?.temp}°</Text>
-                  </Box>
-                  <Box bg="white/10" p="xs" style={{ borderRadius: '12px', textAlign: 'center' }}>
-                    <Text size="10px" fw={900} c="blue.1" style={{ textTransform: 'uppercase' }}>กลางคืน</Text>
-                    <Text size="sm" fw={700}>12°</Text>
-                  </Box>
-               </Box>
-            </Stack>
-          )}
+
+          <Stack gap="md">
+            <Group align="baseline" gap="xs">
+              <Text size="56px" fw={900} style={{ letterSpacing: '-0.04em', lineHeight: 1 }}>
+                {weather ? `${weather.temp}°` : "—"}
+              </Text>
+              <Text fw={500} size="lg" c="blue.1">{weather?.condition || "ไม่มีข้อมูล"}</Text>
+            </Group>
+            <Box
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(2, 1fr)',
+                gap: 'var(--mantine-spacing-md)',
+              }}
+            >
+              <Box bg="rgba(255,255,255,0.18)" p="xs" style={{ borderRadius: '12px', textAlign: 'center', border: '1px solid rgba(255,255,255,0.25)' }}>
+                <Text size="10px" fw={900} c="blue.1" style={{ textTransform: 'uppercase' }}>สูงสุด</Text>
+                <Text size="sm" fw={700}>{weather ? `${weather.temp}°C` : "—"}</Text>
+              </Box>
+              <Box bg="rgba(255,255,255,0.12)" p="xs" style={{ borderRadius: '12px', textAlign: 'center' }}>
+                <Text size="10px" fw={900} c="blue.1" style={{ textTransform: 'uppercase' }}>ต่ำสุด</Text>
+                <Text size="sm" fw={700}>{weather ? `${weather.low}°C` : "—"}</Text>
+              </Box>
+            </Box>
+            {weather?.note && (
+              <Text size="xs" c="blue.0" style={{ lineHeight: 1.4 }}>{weather.note}</Text>
+            )}
+          </Stack>
         </Box>
       </Box>
 
       {/* Outfit Suggestion */}
-      <Box style={{ gridColumn: isLarge ? 'span 4' : 'span 12' }}>
+      <Box style={{ gridColumn: isLarge ? 'span 7' : 'span 12' }}>
         <Box
           component={motion.div}
           key={`outfit-${day.date}`}
@@ -112,34 +99,38 @@ export default function DayDetails({ day, weather, outfit, loading, planMarkdown
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
           className="bento-card"
-          style={{ minHeight: '220px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+          style={{ minHeight: '220px', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
         >
-          <Stack gap="xs">
+          <Stack gap="sm">
             <Group gap="xs">
               <Shirt size={14} color="var(--mantine-color-blue-6)" />
               <Text size="10px" fw={900} style={{ textTransform: 'uppercase', letterSpacing: '0.1em' }} c="dimmed">การแต่งกาย</Text>
             </Group>
-            {loading ? (
-              <Stack gap="xs">
-                <Skeleton height={24} radius="md" />
-                <Skeleton height={40} radius="md" />
-              </Stack>
-            ) : (
-              <Stack gap="md">
-                <Text size="xl" fw={700} style={{ letterSpacing: '-0.02em' }}>{outfit?.top} & {outfit?.bottom}</Text>
+            {outfit ? (
+              <Stack gap="sm">
+                <Box>
+                  <Text size="10px" fw={700} c="dimmed" tt="uppercase">ท่อนบน</Text>
+                  <Text size="md" fw={700} style={{ letterSpacing: '-0.01em', lineHeight: 1.3 }}>{outfit.top}</Text>
+                </Box>
+                <Box>
+                  <Text size="10px" fw={700} c="dimmed" tt="uppercase">ท่อนล่าง</Text>
+                  <Text size="md" fw={700} style={{ letterSpacing: '-0.01em', lineHeight: 1.3 }}>{outfit.bottom}</Text>
+                </Box>
                 <Group gap={6}>
-                  {outfit?.accessories.map((acc, idx) => (
-                    <Badge key={idx} variant="filled" color="slate.1" size="xs" radius="sm" p={8} style={{ color: 'var(--mantine-color-slate-7)', fontWeight: 900 }}>
+                  {outfit.accessories.map((acc, idx) => (
+                    <Badge key={idx} variant="light" color="blue" size="sm" radius="sm" style={{ fontWeight: 700, textTransform: 'none' }}>
                       {acc}
                     </Badge>
                   ))}
                 </Group>
               </Stack>
+            ) : (
+              <Text size="sm" c="dimmed">ไม่มีข้อมูลการแต่งกายสำหรับวันนี้</Text>
             )}
           </Stack>
-          {!loading && (
-            <Box mt="md" p="sm" bg="slate.0" style={{ borderRadius: '16px', border: '1px solid var(--mantine-color-slate-1)' }}>
-              <Text size="11px" c="dimmed" style={{ fontStyle: 'italic', lineHeight: 1.4 }}>"{outfit?.reason}"</Text>
+          {outfit?.reason && (
+            <Box mt="md" p="sm" bg="gray.0" style={{ borderRadius: '16px', border: '1px solid var(--mantine-color-gray-2)' }}>
+              <Text size="xs" c="dimmed" style={{ fontStyle: 'italic', lineHeight: 1.4 }}>{outfit.reason}</Text>
             </Box>
           )}
         </Box>

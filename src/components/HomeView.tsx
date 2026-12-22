@@ -36,8 +36,8 @@ export default function HomeView({ planMarkdown, title }: HomeViewProps) {
            <Title order={1} size="64px" fw={900} style={{ letterSpacing: '-0.04em', lineHeight: 1 }}>
              {title}
            </Title>
-           <Text size="lg" opacity={0.8} maw={600} mt="md">
-             ยินดีต้อนรับสู่แผนการเดินทางที่คุณสร้างขึ้น เราได้รวบรวมกำหนดการเดินทางพร้อมการวิเคราะห์สภาพอากาศแบบเรียลไทม์ คำแนะนำการแต่งกาย และข้อมูลการเดินทางที่จำเป็นไว้ให้คุณแล้ว
+           <Text size="lg" opacity={0.85} maw={640} mt="md">
+             สรุปกำหนดการเดินทาง 15 วัน 14 คืน (18 ม.ค. – 1 ก.พ. 2027) พร้อมข้อมูลสภาพอากาศและแผนการแต่งกายรายวันที่ดึงจากตารางวางแผนโดยตรง
            </Text>
         </Stack>
       </Box>
@@ -99,8 +99,8 @@ export default function HomeView({ planMarkdown, title }: HomeViewProps) {
                       <Info size={20} color="var(--mantine-color-blue-6)" />
                    </Box>
                    <Stack gap={0}>
-                      <Text fw={900} size="sm">การวิเคราะห์อัจฉริยะ</Text>
-                      <Text size="xs" c="dimmed">เปิดใช้งานการเพิ่มข้อมูลด้วย AI แล้ว</Text>
+                      <Text fw={900} size="sm">ข้อมูลแบบ Static</Text>
+                      <Text size="xs" c="dimmed">ข้อมูลสภาพอากาศและการแต่งกายจากไฟล์แผนเที่ยวโดยตรง (ไม่เรียก API)</Text>
                    </Stack>
                 </Group>
              </Paper>
